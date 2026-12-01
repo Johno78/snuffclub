@@ -13,6 +13,11 @@ from zoneinfo import ZoneInfo
 UA = {"User-Agent": "snuffclub-daily-check/1.0 (https://github.com/Johno78/snuffclub)"}
 YEAR = "2026"
 
+# Deaths are now added by the daily Claude news check (BBC, Reuters, AP etc.),
+# not from Wikipedia, which anyone can edit. This Action only refreshes
+# "lastChecked". Set to True to bring the Wikipedia lookup back.
+ADD_DEATHS = False
+
 # name on the list -> English Wikipedia article title
 TITLES = {
  "Johnny Mathis":"Johnny Mathis","Sheila Hancock":"Sheila Hancock","Yoko Ono":"Yoko Ono",
@@ -116,6 +121,8 @@ def main(path="index.html"):
     have = {d["name"] for d in state["deaths"]}
     added = []
     try:
+        if not ADD_DEATHS:
+            raise SystemExit  # skip lookup, still update the time below
         items = wiki_items(TITLES.values())
         ents = wikidata(v[0] for v in items.values())
         for name, title in TITLES.items():
@@ -145,6 +152,8 @@ def main(path="index.html"):
                 "source": "Wikipedia",
                 "sourceUrl": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(resolved.replace(" ", "_")),
             })
+    except SystemExit:
+        pass
     except Exception as e:  # a failed lookup must never stop the time updating
         print("lookup failed:", repr(e))
     now = datetime.now(ZoneInfo("Europe/London"))
