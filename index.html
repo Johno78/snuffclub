@@ -199,5 +199,60 @@ h2::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--li
   });
 })();
 </script>
+
+<!-- SNOW START: Christmas snow, shows 1 Dec to 6 Jan only. To remove, delete down to SNOW END -->
+<script>
+(function () {
+  function start() {
+    var d = new Date(), m = d.getMonth();
+    if (!(m === 11 || (m === 0 && d.getDate() <= 6))) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (document.getElementById('xmas-snow')) return;
+    var st = document.createElement('style');
+    st.textContent = '#xmas-snow{position:fixed!important;top:0;left:0;width:100%!important;height:100%!important;margin:0;padding:0;border:0;background:none;pointer-events:none!important;z-index:2147483647}@media print{#xmas-snow{display:none!important}}';
+    document.head.appendChild(st);
+    var c = document.createElement('canvas'), x = c.getContext('2d'), W, H, R;
+    c.id = 'xmas-snow';
+    c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c);
+    function size() {
+      R = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      c.width = W * R; c.height = H * R;
+    }
+    size();
+    window.addEventListener('resize', size);
+    var s = document.createElement('canvas'), g = s.getContext('2d');
+    s.width = s.height = 64;
+    g.translate(32, 32);
+    g.lineCap = 'round'; g.lineWidth = 4; g.strokeStyle = '#fff';
+    g.shadowColor = 'rgba(34,53,85,.85)'; g.shadowBlur = 5;
+    g.beginPath();
+    for (var a = 0; a < 6; a++) {
+      g.moveTo(0, 0); g.lineTo(0, -24);
+      g.moveTo(-7, -21); g.lineTo(0, -14); g.lineTo(7, -21);
+      g.rotate(Math.PI / 3);
+    }
+    g.stroke();
+    var f = [], n = W < 700 ? 25 : 60, last = 0;
+    for (var i = 0; i < n; i++) f.push({ x: Math.random() * W, y: Math.random() * H, s: 12 + Math.random() * 16, v: 25 + Math.random() * 50, p: Math.random() * 6.28 });
+    function draw(t) {
+      var k = Math.min((t - last) / 1000, 0.05); last = t;
+      x.setTransform(R, 0, 0, R, 0, 0);
+      x.clearRect(0, 0, W, H);
+      f.forEach(function (o) {
+        o.y += o.v * k; o.p += 0.6 * k; o.x += Math.sin(o.p) * 20 * k;
+        if (o.y > H + 30) { o.y = -30; o.x = Math.random() * W; }
+        x.drawImage(s, o.x, o.y, o.s, o.s);
+      });
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start);
+})();
+</script>
+<!-- SNOW END -->
 </body>
 </html>
